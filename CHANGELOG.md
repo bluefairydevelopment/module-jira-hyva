@@ -13,8 +13,8 @@
   the `setup:di:compile` fix. The unit suite still synthesises stand-ins. The module itself
   is unchanged.
 - The test of the Tailwind source file now sees when a line is switched off with a plain
-  `/* */` comment. Before, only `/** */` comments were recognised. The module itself is
-  unchanged.
+  `/* */` comment, with a comment that nobody closed, or with one that ends too early.
+  Before, only `/** */` comments were recognised. The module itself is unchanged.
 
 ### Documentation
 
