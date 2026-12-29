@@ -61,13 +61,12 @@ class TailwindScansThisPackagesTemplatesTest extends TestCase
      */
     private static function directives(string $css): string
     {
-        // The opener must be `/**`, a doc comment. The obvious `!/\*.*?\*/!s` EATS
-        // THE GLOB: `../templates/**/*.phtml` contains `/*` ... `*/`, so a general
-        // block-comment strip rewrites it to `../templates*.phtml` and the test
-        // then reports the package's own templates as uncovered. It did exactly
-        // that on the first run - a red from the instrument, dressed as a red from
-        // the subject. testTheStripperDoesNotEatAGlobstarPath is the control.
-        return (string) preg_replace('!/\*\*[\s\S]*?\*/!', '', $css);
+        // As in CSS, a comment starts at any `/*` outside a quoted string, with or
+        // without a space after it, and ends at the next `*/`. Quoted strings are
+        // stepped over first, because the glob `"../templates/**/*.phtml"` holds both
+        // marks: a strip that ignores quotes turns it into `../templates*.phtml`.
+        // testTheStripperDoesNotEatAGlobstarPath is the control.
+        return (string) preg_replace('~(?:"[^"\n]*"|\'[^\'\n]*\')(*SKIP)(*FAIL)|/\*[\s\S]*?\*/~', '', $css);
     }
 
     public function testTheRegistrationFileDeclaresAtLeastOneSourceDirective(): void
