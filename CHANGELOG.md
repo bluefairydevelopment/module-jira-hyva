@@ -15,6 +15,8 @@
 - The test of the Tailwind source file now sees when a line is switched off with a plain
   `/* */` comment. Before, only `/** */` comments were recognised. The module itself is
   unchanged.
+- Proof branch only, never released: the line that names our templates is switched off, so
+  that the test can be seen failing.
 
 ### Documentation
 
