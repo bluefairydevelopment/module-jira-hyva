@@ -45,4 +45,5 @@
  * bindings covered, 0 classes reachable only from computed values.
  */
 
-@source "../templates/**/*.phtml";
+@source "../templates/**/*.phtml"
+@source "../layout/**/*.xml";
