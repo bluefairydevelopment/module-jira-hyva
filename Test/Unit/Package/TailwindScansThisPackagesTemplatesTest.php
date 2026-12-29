@@ -98,6 +98,21 @@ class TailwindScansThisPackagesTemplatesTest extends TestCase
         );
     }
 
+    /**
+     * Without its `;` a line runs on into the next one: Tailwind reads both as one path, finds no template and
+     * says nothing. `@source not` takes files out again.
+     */
+    public function testEverySourceLineIsOneQuotedGlobWithItsSemicolon(): void
+    {
+        $directives = self::directives(self::moduleCss());
+
+        self::assertSame(
+            preg_match_all('/@source\b/', $directives),
+            preg_match_all('/^\h*@source\h+"[^"\n]+"\h*;\h*$/m', $directives),
+            'a line of view/frontend/tailwind/module.css is not of the form @source "path";'
+        );
+    }
+
     public function testTheSourceGlobReachesEveryTemplateThisPackageShips(): void
     {
         $directives = self::directives(self::moduleCss());
