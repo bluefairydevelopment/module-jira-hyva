@@ -6,9 +6,14 @@ module's Tailwind sources with Hyvä's config generator.
 
 ## Install
 
+This companion is free and on public Packagist. The core module, `bluefairy/module-jira`, and its
+GraphQL package, `bluefairy/module-jira-graph-ql`, are paid extensions. Install them first, from
+wherever you bought them: your Private Packagist repository, or the Adobe Commerce Marketplace with your
+Marketplace access keys. Without that, `composer require` stops because it cannot find the package.
+
 ```bash
 composer require bluefairy/module-jira-hyva bluefairy/module-jira-graph-ql
-php bin/magento module:enable BlueFairy_JiraHyva BlueFairy_JiraGraphQl
+php bin/magento module:enable BlueFairy_Jira BlueFairy_JiraGraphQl BlueFairy_JiraHyva
 php bin/magento setup:upgrade
 php -d memory_limit=2G bin/magento setup:di:compile
 ```
