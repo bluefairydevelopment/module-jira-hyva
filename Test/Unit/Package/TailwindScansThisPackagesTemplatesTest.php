@@ -176,6 +176,57 @@ class TailwindScansThisPackagesTemplatesTest extends TestCase
     }
 
     /**
+     * The stripper on whole specimens: which `@source` lines are live, and with which glob.
+     *
+     * The directives are counted as well as their globs, because a half-eaten line such as
+     * `@source "../templates` has no complete glob and would otherwise read as absent.
+     *
+     * @dataProvider commentedStylesheetProvider
+     * @param string $css
+     * @param list<string> $liveGlobs
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('commentedStylesheetProvider')]
+    public function testOnlyLiveSourceLinesAreLeftAfterStripping(string $css, array $liveGlobs): void
+    {
+        $directives = self::directives($css);
+        preg_match_all('/@source\s+"([^"]+)"/', $directives, $m);
+
+        self::assertSame($liveGlobs, $m[1], 'the wrong @source globs count as live');
+        self::assertSame(
+            count($liveGlobs),
+            preg_match_all('/@source\b/', $directives),
+            'the wrong number of @source directives count as live'
+        );
+    }
+
+    /**
+     * @return array<string, array{string, list<string>}>
+     */
+    public static function commentedStylesheetProvider(): array
+    {
+        $glob = '../templates/**/*.phtml';
+        $live = '@source "' . $glob . '";';
+        $old = '@source "../old/*.phtml";';
+
+        return [
+            'disabled with a doc comment' => ["/** {$old} */\n", []],
+            'disabled with a doc comment without a space' => ["/**{$old}*/\n", []],
+            'disabled with a plain comment' => ["/* {$old} */\n", []],
+            'disabled with a plain comment without a space' => ["/*{$old}*/\n", []],
+            'disabled globstar line' => ["/* {$live} */\n", []],
+            'disabled over several lines' => ["/*\n{$old}\n{$old}\n*/\n", []],
+            'live line after a comment' => ["/* {$old} */\n{$live}\n", [$glob]],
+            'live line after a comment on the same line' => ["/* {$old} */ {$live}\n", [$glob]],
+            'live line before a comment' => ["{$live}\n/* {$old} */\n", [$glob]],
+            'live globstar line alone' => ["{$live}\n", [$glob]],
+            'two live globstar lines' => ["{$live}\n@source \"../js/**/*.js\";\n", [$glob, '../js/**/*.js']],
+            'live line after a single-quoted glob' => ["@import '../js/*.css';\n{$live}\n", [$glob]],
+            'apostrophe inside a comment' => ["/* The module's old line: {$old} */\n{$live}\n", [$glob]],
+            'quotation mark inside a comment' => ["/* A 12\" line: {$old} */\n{$live}\n", [$glob]],
+        ];
+    }
+
+    /**
      * The control for the control. A globstar path contains `/*` and `*​/`, so a
      * naive block-comment strip silently truncates it - and the truncated glob
      * still matches SOMETHING, which is why the damage reads as a finding about
