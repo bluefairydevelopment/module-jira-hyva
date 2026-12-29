@@ -62,11 +62,15 @@ class TailwindScansThisPackagesTemplatesTest extends TestCase
     private static function directives(string $css): string
     {
         // As in CSS, a comment starts at any `/*` outside a quoted string, with or
-        // without a space after it, and ends at the next `*/`. Quoted strings are
-        // stepped over first, because the glob `"../templates/**/*.phtml"` holds both
-        // marks: a strip that ignores quotes turns it into `../templates*.phtml`.
+        // without a space after it, and ends at the next `*/`, or at the end of the
+        // file when nobody closed it. Quoted strings are stepped over first, because
+        // the glob `"../templates/**/*.phtml"` holds both marks: a strip that ignores
+        // quotes turns it into `../templates*.phtml`.
         // testTheStripperDoesNotEatAGlobstarPath is the control.
-        return (string) preg_replace('~(?:"[^"\n]*"|\'[^\'\n]*\')(*SKIP)(*FAIL)|/\*[\s\S]*?\*/~', '', $css);
+        $live = preg_replace('~(?:"[^"\n]*"|\'[^\'\n]*\')(*SKIP)(*FAIL)|/\*[\s\S]*?(?:\*/|\z)~', '', $css);
+        self::assertIsString($live, 'the comments could not be removed: ' . preg_last_error_msg());
+
+        return $live;
     }
 
     public function testTheRegistrationFileDeclaresAtLeastOneSourceDirective(): void
@@ -78,6 +82,22 @@ class TailwindScansThisPackagesTemplatesTest extends TestCase
             $directives,
             'view/frontend/tailwind/module.css declares no @source outside its comments, so '
             . 'Hyvä imports the file and scans none of this package\'s templates'
+        );
+    }
+
+    /**
+     * A comment put around a line with `**` in its glob ends inside that glob, and the
+     * rest of the line is left behind as broken CSS.
+     */
+    public function testNoCommentEndsInsideAGlob(): void
+    {
+        $unquoted = preg_replace('~"[^"\n]*"|\'[^\'\n]*\'~', '', self::directives(self::moduleCss()));
+
+        self::assertIsString($unquoted);
+        self::assertStringNotContainsString(
+            '*/',
+            $unquoted,
+            'view/frontend/tailwind/module.css has a comment that ends too early, inside a glob'
         );
     }
 
@@ -212,8 +232,9 @@ class TailwindScansThisPackagesTemplatesTest extends TestCase
             'disabled with a doc comment without a space' => ["/**{$old}*/\n", []],
             'disabled with a plain comment' => ["/* {$old} */\n", []],
             'disabled with a plain comment without a space' => ["/*{$old}*/\n", []],
-            'disabled globstar line' => ["/* {$live} */\n", []],
+            'globstar line in a comment, which ends inside the glob' => ["/* {$live} */\n", []],
             'disabled over several lines' => ["/*\n{$old}\n{$old}\n*/\n", []],
+            'comment that nobody closed' => ["{$live}\n/* {$old}\n", [$glob]],
             'live line after a comment' => ["/* {$old} */\n{$live}\n", [$glob]],
             'live line after a comment on the same line' => ["/* {$old} */ {$live}\n", [$glob]],
             'live line before a comment' => ["{$live}\n/* {$old} */\n", [$glob]],
