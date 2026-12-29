@@ -13,9 +13,9 @@
   the `setup:di:compile` fix. The unit suite still synthesises stand-ins. The module itself
   is unchanged.
 - The test of the Tailwind source file now sees when a line is switched off with a plain
-  `/* */` comment. Before, only `/** */` comments were recognised. The module itself is
-  unchanged.
-- Proof branch only, never released: the line that names our templates is switched off, so
+  `/* */` comment, with a comment that nobody closed, or with one that ends too early.
+  Before, only `/** */` comments were recognised. The module itself is unchanged.
+- Proof branch only, never released: the check, or the file it reads, is broken on purpose, so
   that the test can be seen failing.
 
 ### Documentation
