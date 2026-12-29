@@ -12,6 +12,8 @@
   Factory/Extension class is unresolved, whatever its namespace, names each one and prints
   the `setup:di:compile` fix. The unit suite still synthesises stand-ins. The module itself
   is unchanged.
+- The test of the Tailwind source file has new cases for lines that are switched off with a
+  comment. The module itself is unchanged.
 
 ### Documentation
 
