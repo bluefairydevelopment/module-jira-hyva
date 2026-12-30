@@ -41,7 +41,7 @@
 - **A tracked release gate, `.githooks/pre-push`.** A tag push is refused unless the tag is `HEAD`
   on a clean tree, `CHANGELOG.md` names the version, and `composer validate`, phpunit, phpcs and
   phpstan all exit 0. Enable once per clone: `git config core.hooksPath .githooks`.
-  `.githooks/` is export-ignored, so the package archive is unchanged. (M2MAP-598)
+  `.githooks/` is export-ignored, so the package archive is unchanged.
   Seen to refuse before being trusted: a planted failing test blocked a tag push (in a scratch
   clone pushing to a local bare remote), and the same clone without it passed all four gates.
 - The checks that run before a release now run against a Magento install built from the tree being released, with this module installed and compiled. No change to the module.
@@ -56,7 +56,7 @@
 
 - What moved in the suite: `bluefairy/module-jira` gained `docs/images/admin-config-jira.png`,
   the admin configuration panel, replacing an image on the selling site that was a PHP stack
-  trace rather than the panel. BFDPROD-22.
+  trace rather than the panel.
 
 
 ## 1.1.2 — 2026-09-11
@@ -70,8 +70,8 @@
 
 - What moved in the suite: `bluefairy/module-jira` cured nine call sites that passed a
   `Magento\Framework\Phrase` where **Magento 2.4.8** declares a string, making its
-  `^103.0` constraint honest at both ends of the range (M2MAP-504), and gained the two Luma
-  storefront captures it had never had (M2MAP-505). `bluefairy/module-jira-graph-ql` corrected its
+  `^103.0` constraint honest at both ends of the range, and gained the two Luma
+  storefront captures it had never had. `bluefairy/module-jira-graph-ql` corrected its
   `status_label` documentation.
 
 - **This package's own Hyvä captures were checked and are unaffected.** The four images in
@@ -104,8 +104,6 @@
   of 35 BlueFairy packages came to disagree with themselves: phpcs and phpstan do not read
   `.md` or `.txt`, and a missing licence file breaks no build.
 
-  Estate context and the per-package tickets are linked from BFDPROD-23.
-
 ## 1.1.0 — 2026-09-11
 
 First release, and it opens at 1.1.0 rather than 1.0.0 deliberately: the three
@@ -115,7 +113,7 @@ problem names one number rather than three. Jennifer's ruling, 2026-09-10.
 First release. Split out of `bluefairy/module-jira` 1.1.x, which shipped Alpine and
 Tailwind templates in the base package with no Luma versions and no companion — so a
 Luma store rendered markup nothing interpreted and classes nothing emitted, and a Hyvä
-store got templates the theme's build did not know to scan. (M2MAP-359)
+store got templates the theme's build did not know to scan.
 
 Moved here from the base package, unchanged except for the namespace and the two
 fixes below:
@@ -140,15 +138,14 @@ New here:
   is correct only on a store served from the domain root; on a subdirectory install, or
   with a store code in the URL, every page link in these same files still resolved
   correctly through `$block->getUrl()` and every data call 404'd. The endpoint is now
-  resolved the same way. This is M2MAP-374 — the same defect the base package cured in its
+  resolved the same way. This is the same defect the base package cured in its
   controllers — surviving in the one place that cure did not sweep, and the base's newly
   written Luma templates got it right by construction, so the split left it here alone.
-  (M2MAP-403)
 - **Nothing declared `bluefairy/module-jira-graph-ql`.** Every operation these templates
   call is declared only in that package; without it both pages render and silently do
   nothing. `composer.json` now suggests it, the README says it is not optional, and both
   templates consult the base package's new `GraphQlAvailability` view model so the absence
-  becomes a notice naming the missing package. (M2MAP-401)
+  becomes a notice naming the missing package.
 
 - **`view/frontend/tailwind/module.css` declared no `@source` glob**, so Hyvä's Tailwind
   build imported the file and scanned none of this package's templates. The file was
@@ -163,7 +160,7 @@ New here:
   button had no padding, and the field spacing was gone — with no console error and no
   404, on pages that returned 200 with correct markup and passed every other gate.
 
-  M2MAP-359 is the ticket that recorded this defect, and its measurement was sitting in
+  This defect had already been recorded, and its measurement was sitting in
   this file's own docblock as though it were history. Estate denominator at the time: 7
   Hyvä companions ship a `view/frontend/tailwind/module.css`; 6 declared an `@source`;
   this one declared none.
