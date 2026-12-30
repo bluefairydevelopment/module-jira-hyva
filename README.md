@@ -6,10 +6,16 @@ module's Tailwind sources with Hyvä's config generator.
 
 ## Install
 
+This companion is free and on public Packagist. The core module, `bluefairy/module-jira`, and its
+GraphQL package, `bluefairy/module-jira-graph-ql`, are paid extensions. Install them first, from
+wherever you bought them: your Private Packagist repository, or the Adobe Commerce Marketplace with your
+Marketplace access keys. Without that, `composer require` stops because it cannot find the package.
+
 ```bash
-composer require bluefairy/module-jira-hyva
-bin/magento module:enable BlueFairy_JiraHyva
-bin/magento setup:upgrade
+composer require bluefairy/module-jira-hyva bluefairy/module-jira-graph-ql
+php bin/magento module:enable BlueFairy_Jira BlueFairy_JiraGraphQl BlueFairy_JiraHyva
+php bin/magento setup:upgrade
+php -d memory_limit=2G bin/magento setup:di:compile
 ```
 
 ### `bluefairy/module-jira-graph-ql` is not optional
@@ -22,25 +28,29 @@ declared **only** in `bluefairy/module-jira-graph-ql`. Neither this package nor
 Without it both pages render correctly, the order picker stays empty and Submit fails
 silently. The base package's `GraphQlAvailability` view model detects that and replaces
 the page with a notice naming the missing package, so it fails loudly rather than
-quietly — but the fix is to install it (M2MAP-401).
-
-```bash
-composer require bluefairy/module-jira-graph-ql
-bin/magento module:enable BlueFairy_JiraGraphQl
-```
+quietly — but the fix is to install it, as the steps above do.
 
 ## Then rebuild the theme's CSS — this step is not optional
 
 ```bash
+php bin/magento hyva:config:generate
 cd app/design/frontend/<Vendor>/<theme>/web/tailwind
 npm run build
-bin/magento cache:flush
+```
+
+Deploy static content after the stylesheet has been rebuilt, never before: in production mode the store
+serves the deployed copy. Back in the Magento project root:
+
+```bash
+# Production mode only
+php bin/magento setup:static-content:deploy
+php bin/magento cache:flush
 ```
 
 **Registration is necessary and not sufficient.** Until the theme's Tailwind build runs,
 the utility classes used only in this module's templates are absent from the compiled
 stylesheet and every element carrying one renders as though the class were never written
-— no console error, no 404, no failed request. M2MAP-359 measured it on a live Hyvä store:
+— no console error, no 404, no failed request. We measured it on a live Hyvä store:
 43 of 110 distinct classes emitted no CSS, `py-2.5` gave the Submit Ticket button
 `padding-top: 0px`, and `gap-3` gave `gap: normal`, against compiled controls at
 `text-sm` 14px. It reads as "the styling is a bit off", which is why it survived review.

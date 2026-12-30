@@ -15,6 +15,12 @@
 
 ### Documentation
 
+- The installation steps say first that the core module is a paid extension and where to get it, and they enable it
+  together with this package. Enabling this package alone is refused by Magento while the core is not enabled.
+- The installation steps now rebuild the theme stylesheet before static content is deployed. In production
+  mode a store that deploys first keeps serving the old stylesheet.
+- They install and enable `bluefairy/module-jira-graph-ql` together with this package, before `setup:upgrade`,
+  and flush the cache from the Magento project root.
 - The pre-push hook's header now says it is a client-side check only: `git push --no-verify`, an unwired clone or a tag made on GitHub bypass it. No change to the module.
 
 ## 1.1.4 — 2026-10-28
